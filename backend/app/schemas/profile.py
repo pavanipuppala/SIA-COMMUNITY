@@ -10,6 +10,8 @@ class ProfileBase(BaseModel):
     interests: Optional[str] = None
     is_private: bool = False
 
+from datetime import datetime
+
 class ProfileOut(ProfileBase):
     id: str
     user_id: str
@@ -18,6 +20,10 @@ class ProfileOut(ProfileBase):
     questions_asked: int
     answers_given: int
     verified_answers: int
+    username: str
+    full_name: Optional[str] = None
+    email: str
+    joined_date: datetime
     model_config = ConfigDict(from_attributes=True)
 
 class ProfileCreate(ProfileBase):

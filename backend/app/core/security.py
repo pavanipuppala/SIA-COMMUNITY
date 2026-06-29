@@ -20,3 +20,17 @@ def create_access_token(subject: str | int, expires_delta: timedelta = None) -> 
     to_encode = {"exp": expire, "sub": str(subject)}
     encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     return encoded_jwt
+
+def create_password_reset_token(email: str, hashed_password: str) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(minutes=15)
+    to_encode = {"exp": expire, "sub": email}
+    secret = settings.SECRET_KEY + hashed_password
+    return jwt.encode(to_encode, secret, algorithm=settings.ALGORITHM)
+
+def verify_password_reset_token(token: str, hashed_password: str) -> str | None:
+    try:
+        secret = settings.SECRET_KEY + hashed_password
+        decoded = jwt.decode(token, secret, algorithms=[settings.ALGORITHM])
+        return decoded["sub"]
+    except jwt.PyJWTError:
+        return None

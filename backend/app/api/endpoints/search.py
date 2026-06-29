@@ -9,6 +9,10 @@ from app.models.question import Question
 from app.models.knowledge_article import KnowledgeArticle
 from app.models.resource import Resource
 
+from app.schemas.question import QuestionRead
+from app.schemas.knowledge_article import KnowledgeArticleOut
+from app.schemas.resource import ResourceOut
+
 router = APIRouter()
 
 @router.get("/")
@@ -19,12 +23,6 @@ async def global_search(
     # A simplified MVP search combining across questions, articles, resources
     search_term = f"%{q.lower()}%"
     
-    results = {
-        "questions": [],
-        "articles": [],
-        "resources": []
-    }
-    
     # 1. Search Questions
     q_result = await db.execute(
         select(Question).filter(
@@ -34,7 +32,7 @@ async def global_search(
             )
         ).limit(10)
     )
-    results["questions"] = q_result.scalars().all()
+    questions = q_result.scalars().all()
     
     # 2. Search Articles
     a_result = await db.execute(
@@ -45,7 +43,7 @@ async def global_search(
             )
         ).limit(10)
     )
-    results["articles"] = a_result.scalars().all()
+    articles = a_result.scalars().all()
     
     # 3. Search Resources
     r_result = await db.execute(
@@ -56,6 +54,12 @@ async def global_search(
             )
         ).limit(10)
     )
-    results["resources"] = r_result.scalars().all()
+    resources = r_result.scalars().all()
+    
+    results = {
+        "questions": [QuestionRead.model_validate(q) for q in questions],
+        "articles": [KnowledgeArticleOut.model_validate(a) for a in articles],
+        "resources": [ResourceOut.model_validate(r) for r in resources]
+    }
     
     return results
